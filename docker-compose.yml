@@ -1,0 +1,29 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: dormservices
+      POSTGRES_USER: dormservices
+      POSTGRES_PASSWORD: dormservices
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dormservices -d dormservices"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  api:
+    build: .
+    environment:
+      DORMSERVICES_DATABASE_URL: postgresql+asyncpg://dormservices:dormservices@postgres:5432/dormservices
+      DORMSERVICES_SECRET_KEY: local-docker-secret-change-in-production
+      DORMSERVICES_AUTO_CREATE_TABLES: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+volumes:
+  postgres_data:

@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="DormServices — заявки жителей и гостей общежитий."
+    >
+    <title>DormServices — заявки общежития</title>
+    <link rel="stylesheet" href="/assets/styles.css">
+  </head>
+  <body>
+    <div class="page-noise" aria-hidden="true"></div>
+
+    <main id="auth-view" class="auth-shell">
+      <section class="auth-story" aria-labelledby="auth-heading">
+        <a class="brand brand-light" href="/app" aria-label="DormServices">
+          <span class="brand-mark">DS</span>
+          <span>DormServices</span>
+        </a>
+
+        <div class="auth-copy">
+          <p class="eyebrow">Комфорт начинается с заявки</p>
+          <h1 id="auth-heading">Дом, в котором вас слышат.</h1>
+          <p>
+            Жители и гости сообщают о проблеме, а администрация назначает исполнителя
+            и держит решение под контролем.
+          </p>
+        </div>
+
+        <div class="flow-preview" aria-hidden="true">
+          <span>Новая</span>
+          <b>→</b>
+          <span>В работе</span>
+          <b>→</b>
+          <span>Решена</span>
+        </div>
+      </section>
+
+      <section class="auth-panel">
+        <div class="auth-card">
+          <div class="auth-tabs" role="tablist" aria-label="Авторизация">
+            <button
+              id="login-tab"
+              class="auth-tab is-active"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="login-panel"
+            >
+              Войти
+            </button>
+            <button
+              id="register-tab"
+              class="auth-tab"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="register-panel"
+            >
+              Создать пространство
+            </button>
+          </div>
+
+          <div id="login-panel" role="tabpanel" aria-labelledby="login-tab">
+            <div class="form-heading">
+              <h2>С возвращением</h2>
+              <p>Введите данные вашей рабочей учётной записи.</p>
+            </div>
+            <form id="login-form" class="form-stack">
+              <label>
+                <span>Рабочая почта</span>
+                <input
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  placeholder="name@company.ru"
+                  required
+                >
+              </label>
+              <label>
+                <span>Пароль</span>
+                <input
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  minlength="8"
+                  placeholder="Не менее 8 символов"
+                  required
+                >
+              </label>
+              <button class="button button-primary button-wide" type="submit">Войти</button>
+            </form>
+          </div>
+
+          <div
+            id="register-panel"
+            role="tabpanel"
+            aria-labelledby="register-tab"
+            hidden
+          >
+            <div class="form-heading">
+              <h2>Новое пространство</h2>
+              <p>Первая учётная запись получит роль администратора.</p>
+            </div>
+            <form id="register-form" class="form-stack">
+              <div class="field-grid">
+                <label>
+                  <span>Объект проживания</span>
+                  <input
+                    name="organization_name"
+                    type="text"
+                    autocomplete="organization"
+                    placeholder="Общежитие Северное"
+                    minlength="2"
+                    required
+                  >
+                </label>
+                <label>
+                  <span>Короткий адрес</span>
+                  <input
+                    name="organization_slug"
+                    type="text"
+                    inputmode="url"
+                    pattern="[a-z0-9-]+"
+                    placeholder="mayak-service"
+                    minlength="2"
+                    required
+                  >
+                </label>
+              </div>
+              <label>
+                <span>Ваше имя</span>
+                <input
+                  name="full_name"
+                  type="text"
+                  autocomplete="name"
+                  placeholder="Анна Смирнова"
+                  minlength="2"
+                  required
+                >
+              </label>
+              <label>
+                <span>Рабочая почта</span>
+                <input
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  placeholder="admin@company.ru"
+                  required
+                >
+              </label>
+              <label>
+                <span>Пароль</span>
+                <input
+                  name="password"
+                  type="password"
+                  autocomplete="new-password"
+                  minlength="8"
+                  placeholder="Не менее 8 символов"
+                  required
+                >
+              </label>
+              <button class="button button-primary button-wide" type="submit">
+                Создать и продолжить
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="dashboard-view" class="dashboard" hidden>
+      <header class="topbar">
+        <a class="brand" href="/app">
+          <span class="brand-mark">DS</span>
+          <span>DormServices</span>
+        </a>
+        <div class="topbar-actions">
+          <div class="identity">
+            <strong id="identity-name"></strong>
+            <span id="identity-role"></span>
+          </div>
+          <button id="password-button" class="button button-quiet" type="button">Сменить пароль</button>
+          <button id="logout-button" class="button button-quiet" type="button">Выйти</button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="workspace-heading">
+          <div>
+            <p id="organization-name" class="eyebrow"></p>
+            <h1>Заявки жителей и гостей</h1>
+            <p class="workspace-subtitle">Бытовые вопросы, ремонт и обслуживание — без потери обращений.</p>
+          </div>
+          <div class="heading-actions">
+            <button id="new-user-button" class="button button-secondary" type="button" hidden>
+              + Сотрудник
+            </button>
+            <button id="new-ticket-button" class="button button-primary" type="button">
+              + Новая заявка
+            </button>
+          </div>
+        </section>
+
+        <section class="metrics" aria-label="Статистика заявок">
+          <article class="metric metric-total">
+            <span>Всего</span>
+            <strong id="metric-total">—</strong>
+          </article>
+          <article class="metric">
+            <span><i class="status-dot status-new"></i>Новые</span>
+            <strong id="metric-new">—</strong>
+          </article>
+          <article class="metric">
+            <span><i class="status-dot status-in-progress"></i>В работе</span>
+            <strong id="metric-in-progress">—</strong>
+          </article>
+          <article class="metric">
+            <span><i class="status-dot status-resolved"></i>Решены</span>
+            <strong id="metric-resolved">—</strong>
+          </article>
+        </section>
+
+        <section class="ticket-surface">
+          <div class="ticket-toolbar">
+            <label class="search-field">
+              <span class="visually-hidden">Поиск по заявкам</span>
+              <input id="ticket-search" type="search" placeholder="Поиск по заявкам">
+            </label>
+            <div class="filter-group" aria-label="Фильтры">
+              <select id="status-filter" aria-label="Статус">
+                <option value="">Все статусы</option>
+                <option value="new">Новые</option>
+                <option value="assigned">Назначены</option>
+                <option value="in_progress">В работе</option>
+                <option value="resolved">Решены</option>
+                <option value="closed">Закрыты</option>
+              </select>
+              <select id="priority-filter" aria-label="Приоритет">
+                <option value="">Все приоритеты</option>
+                <option value="critical">Критический</option>
+                <option value="high">Высокий</option>
+                <option value="normal">Обычный</option>
+                <option value="low">Низкий</option>
+              </select>
+              <select id="category-filter" aria-label="Категория">
+                <option value="">Все категории</option>
+                <option value="plumbing">Сантехника</option>
+                <option value="electrical">Электрика</option>
+                <option value="internet">Интернет</option>
+                <option value="cleaning">Уборка</option>
+                <option value="furniture">Мебель</option>
+                <option value="access">Доступ</option>
+                <option value="other">Другое</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="ticket-list" class="ticket-list" aria-live="polite"></div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="ticket-dialog" class="modal">
+      <form id="ticket-form" class="modal-card">
+        <header class="modal-heading">
+          <div>
+            <p class="eyebrow">Новое обращение</p>
+            <h2>Создать заявку</h2>
+          </div>
+          <button class="icon-button" type="button" data-close-dialog aria-label="Закрыть">×</button>
+        </header>
+        <div class="form-stack">
+          <label>
+            <span>Что случилось?</span>
+            <input
+              name="title"
+              type="text"
+              minlength="3"
+              maxlength="200"
+              placeholder="Не работает кондиционер"
+              required
+              autofocus
+            >
+          </label>
+          <div class="field-grid">
+            <label>
+              <span>Категория</span>
+              <select name="category">
+                <option value="plumbing">Сантехника</option>
+                <option value="electrical">Электрика</option>
+                <option value="internet">Интернет</option>
+                <option value="cleaning">Уборка</option>
+                <option value="furniture">Мебель</option>
+                <option value="access">Доступ</option>
+                <option value="other" selected>Другое</option>
+              </select>
+            </label>
+            <label>
+              <span>Корпус / комната</span>
+              <input
+                name="location"
+                type="text"
+                maxlength="150"
+                placeholder="Корпус 2, комната 314"
+              >
+            </label>
+          </div>
+          <label>
+            <span>Описание</span>
+            <textarea
+              name="description"
+              minlength="3"
+              maxlength="10000"
+              rows="5"
+              placeholder="Добавьте детали, которые помогут быстрее решить проблему"
+              required
+            ></textarea>
+          </label>
+          <label>
+            <span>Приоритет</span>
+            <select name="priority">
+              <option value="normal">Обычный</option>
+              <option value="low">Низкий</option>
+              <option value="high">Высокий</option>
+              <option value="critical">Критический</option>
+            </select>
+          </label>
+        </div>
+        <footer class="modal-actions">
+          <button class="button button-quiet" type="button" data-close-dialog>Отмена</button>
+          <button class="button button-primary" type="submit">Создать заявку</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog id="user-dialog" class="modal">
+      <form id="user-form" class="modal-card">
+        <header class="modal-heading">
+          <div>
+            <p class="eyebrow">Команда</p>
+            <h2>Добавить сотрудника</h2>
+          </div>
+          <button class="icon-button" type="button" data-close-dialog aria-label="Закрыть">×</button>
+        </header>
+        <div class="form-stack">
+          <label>
+            <span>Имя</span>
+            <input name="full_name" type="text" minlength="2" maxlength="150" required>
+          </label>
+          <label>
+            <span>Рабочая почта</span>
+            <input name="email" type="email" autocomplete="off" required>
+          </label>
+          <label>
+            <span>Временный пароль</span>
+            <input name="password" type="password" minlength="8" autocomplete="new-password" required>
+          </label>
+          <label>
+            <span>Роль</span>
+            <select name="role">
+              <option value="technician">Исполнитель</option>
+              <option value="dispatcher">Комендант / диспетчер</option>
+              <option value="requester">Житель / гость</option>
+              <option value="admin">Администратор объекта</option>
+            </select>
+          </label>
+        </div>
+        <footer class="modal-actions">
+          <button class="button button-quiet" type="button" data-close-dialog>Отмена</button>
+          <button class="button button-primary" type="submit">Добавить</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog id="password-dialog" class="modal">
+      <form id="password-form" class="modal-card">
+        <header class="modal-heading">
+          <div>
+            <p class="eyebrow">Безопасность</p>
+            <h2>Сменить пароль</h2>
+          </div>
+          <button class="icon-button" type="button" data-close-dialog aria-label="Закрыть">×</button>
+        </header>
+        <div class="form-stack">
+          <label>
+            <span>Текущий пароль</span>
+            <input
+              name="current_password"
+              type="password"
+              autocomplete="current-password"
+              minlength="8"
+              required
+            >
+          </label>
+          <label>
+            <span>Новый пароль</span>
+            <input
+              name="new_password"
+              type="password"
+              autocomplete="new-password"
+              minlength="8"
+              required
+            >
+          </label>
+          <label>
+            <span>Повторите новый пароль</span>
+            <input
+              name="confirm_password"
+              type="password"
+              autocomplete="new-password"
+              minlength="8"
+              required
+            >
+          </label>
+        </div>
+        <p class="form-note">После смены пароля потребуется войти снова на всех устройствах.</p>
+        <footer class="modal-actions">
+          <button class="button button-quiet" type="button" data-close-dialog>Отмена</button>
+          <button class="button button-primary" type="submit">Сохранить пароль</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <aside id="ticket-detail" class="detail-panel" aria-labelledby="detail-title" hidden>
+      <div class="detail-backdrop" data-close-detail></div>
+      <article class="detail-sheet">
+        <header class="detail-heading">
+          <div id="detail-badges" class="badge-row"></div>
+          <button class="icon-button" type="button" data-close-detail aria-label="Закрыть">×</button>
+        </header>
+        <div id="detail-content"></div>
+      </article>
+    </aside>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <script src="/assets/app.js" defer></script>
+  </body>
+</html>
