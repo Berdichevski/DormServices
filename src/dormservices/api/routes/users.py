@@ -11,7 +11,7 @@ from dormservices.models import Organization, User, UserRole
 from dormservices.schemas import OrganizationRead, PasswordChange, UserCreate, UserRead
 from dormservices.security import hash_password, verify_password
 
-router = APIRouter(prefix="/users", tags=["users"])
+router = APIRouter(prefix="/users", tags=["Пользователи"])
 CurrentUser = Annotated[User, Depends(get_current_user)]
 AdminOrDispatcher = Annotated[
     User,
@@ -21,12 +21,17 @@ AdminUser = Annotated[User, Depends(require_roles(UserRole.ADMIN))]
 Session = Annotated[AsyncSession, Depends(get_session)]
 
 
-@router.get("/me", response_model=UserRead)
+@router.get("/me", response_model=UserRead, summary="Получить текущего пользователя")
 async def read_current_user(user: CurrentUser) -> User:
     return user
 
 
-@router.post("/me/password", status_code=status.HTTP_204_NO_CONTENT)
+@router.post(
+    "/me/password",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Сменить пароль",
+    description="После смены пароля все ранее выданные пользователю токены перестают действовать.",
+)
 async def change_password(
     data: PasswordChange,
     current_user: CurrentUser,
@@ -48,18 +53,25 @@ async def change_password(
     await session.commit()
 
 
-@router.get("/organization", response_model=OrganizationRead)
+@router.get(
+    "/organization",
+    response_model=OrganizationRead,
+    summary="Получить текущий объект размещения",
+)
 async def read_current_organization(
     user: CurrentUser,
     session: Session,
 ) -> Organization:
     organization = await session.get(Organization, user.organization_id)
     if organization is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Organization not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Объект размещения не найден",
+        )
     return organization
 
 
-@router.get("", response_model=list[UserRead])
+@router.get("", response_model=list[UserRead], summary="Получить пользователей объекта")
 async def list_users(
     current_user: AdminOrDispatcher,
     session: Session,
@@ -72,7 +84,12 @@ async def list_users(
     return list(result)
 
 
-@router.post("", response_model=UserRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=UserRead,
+    status_code=status.HTTP_201_CREATED,
+    summary="Создать пользователя",
+)
 async def create_user(
     data: UserCreate,
     current_user: AdminUser,
@@ -81,7 +98,7 @@ async def create_user(
     if await session.scalar(select(User.id).where(User.email == data.email)):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Email is already registered",
+            detail="Пользователь с такой почтой уже существует",
         )
 
     user = User(
@@ -99,7 +116,7 @@ async def create_user(
         await session.rollback()
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Email is already registered",
+            detail="Пользователь с такой почтой уже существует",
         ) from None
 
     await session.refresh(user)

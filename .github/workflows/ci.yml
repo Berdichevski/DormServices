@@ -1,4 +1,4 @@
-name: CI
+name: Проверка проекта
 
 on:
   push:
@@ -12,24 +12,24 @@ jobs:
   quality:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
+      - name: Получить исходный код
         uses: actions/checkout@v6
 
-      - name: Set up Python
+      - name: Настроить Python
         uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: pyproject.toml
 
-      - name: Install project
+      - name: Установить проект
         run: python -m pip install ".[dev]"
 
-      - name: Lint
+      - name: Проверить код линтером
         run: ruff check .
 
-      - name: Check formatting
+      - name: Проверить форматирование
         run: ruff format --check .
 
-      - name: Run tests
+      - name: Запустить тесты
         run: pytest --cov=dormservices --cov-fail-under=70

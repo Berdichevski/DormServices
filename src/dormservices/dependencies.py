@@ -22,7 +22,7 @@ async def get_current_user(
 ) -> User:
     credentials_error = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Could not validate credentials",
+        detail="Не удалось проверить учётные данные",
         headers={"WWW-Authenticate": "Bearer"},
     )
 
@@ -45,7 +45,7 @@ def require_roles(*roles: UserRole) -> RoleDependency:
         if user.role not in roles:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="You do not have permission to perform this action",
+                detail="Недостаточно прав для выполнения действия",
             )
         return user
 

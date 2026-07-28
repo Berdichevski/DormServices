@@ -16,10 +16,15 @@ from dormservices.security import (
     verify_password,
 )
 
-router = APIRouter(prefix="/auth", tags=["authentication"])
+router = APIRouter(prefix="/auth", tags=["Аутентификация"])
 
 
-@router.post("/register", response_model=Token, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/register",
+    response_model=Token,
+    status_code=status.HTTP_201_CREATED,
+    summary="Зарегистрировать объект размещения",
+)
 async def register(
     data: RegisterRequest,
     session: Annotated[AsyncSession, Depends(get_session)],
@@ -31,7 +36,7 @@ async def register(
     if conflict or existing_user:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Organization slug or email is already registered",
+            detail="Объект с таким идентификатором или пользователь с такой почтой уже существует",
         )
 
     organization = Organization(name=data.organization_name, slug=data.organization_slug)
@@ -53,13 +58,13 @@ async def register(
         await session.rollback()
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Organization slug or email is already registered",
+            detail="Объект с таким идентификатором или пользователь с такой почтой уже существует",
         ) from None
 
     return Token(access_token=create_access_token(user.id, user.auth_version))
 
 
-@router.post("/token", response_model=Token)
+@router.post("/token", response_model=Token, summary="Войти в систему")
 async def login(
     form: Annotated[OAuth2PasswordRequestForm, Depends()],
     session: Annotated[AsyncSession, Depends(get_session)],
@@ -72,13 +77,13 @@ async def login(
     if user is None or not verify_password(form.password, user.hashed_password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect email or password",
+            detail="Неверная почта или пароль",
             headers={"WWW-Authenticate": "Bearer"},
         )
     if not user.is_active:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="User account is disabled",
+            detail="Учётная запись пользователя отключена",
         )
 
     return Token(access_token=create_access_token(user.id, user.auth_version))

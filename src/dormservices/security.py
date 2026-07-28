@@ -41,8 +41,8 @@ def decode_access_token(token: str) -> tuple[uuid.UUID, int]:
     settings = get_settings()
     payload = jwt.decode(token, settings.secret_key, algorithms=[ALGORITHM])
     if payload.get("type") != "access" or not payload.get("sub"):
-        raise jwt.InvalidTokenError("Invalid token payload")
+        raise jwt.InvalidTokenError("Некорректные данные токена")
     auth_version = payload.get("ver")
     if not isinstance(auth_version, int):
-        raise jwt.InvalidTokenError("Invalid token version")
+        raise jwt.InvalidTokenError("Некорректная версия токена")
     return uuid.UUID(payload["sub"]), auth_version

@@ -1,8 +1,8 @@
-"""Create the initial DormServices schema.
+"""Создание начальной схемы DormServices.
 
-Revision ID: 20260728_0001
-Revises:
-Create Date: 2026-07-28
+Идентификатор ревизии: 20260728_0001
+Предыдущая ревизия:
+Дата создания: 2026-07-28
 """
 
 from collections.abc import Sequence

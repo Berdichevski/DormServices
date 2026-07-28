@@ -1,43 +1,45 @@
-# DormServices architecture
+# Архитектура DormServices
 
-DormServices starts as a modular monolith. This keeps deployment and local development simple while
-preserving clear boundaries that can later be extracted into services if load or team ownership
-requires it.
+DormServices реализован как модульный монолит. Такой подход упрощает локальную разработку и
+развёртывание, сохраняя явные границы между частями приложения. При росте нагрузки или команды
+отдельные модули можно будет выделить в самостоятельные сервисы.
 
-## Request path
+## Обработка запроса
 
 ```text
-HTTP request
+HTTP-запрос
     |
     v
-FastAPI router
+Маршрутизатор FastAPI
     |
-    +-- authentication and RBAC
-    +-- tenant visibility rules
-    +-- domain transition checks
+    +-- проверка подлинности и ролей
+    +-- проверка доступности данных объекта
+    +-- проверка правил предметной области
     |
     v
-SQLAlchemy async session
+Асинхронная сессия SQLAlchemy
     |
-    +-- PostgreSQL in Docker/production
-    +-- SQLite for zero-configuration local development
+    +-- PostgreSQL в Docker и промышленном окружении
+    +-- SQLite для локальной разработки без дополнительной настройки
 ```
 
-## Main domain rules
+## Основные правила предметной области
 
-- Every user and ticket belongs to one dormitory or guest-house organization.
-- Managers can see all tickets in their organization.
-- Requesters see tickets they created.
-- Technicians see tickets assigned to them.
-- Assignment and status changes are written to an immutable event log.
-- A client can supply `expected_version` while updating a ticket. A stale version produces HTTP
-  `409 Conflict`, preventing a silent lost update.
-- Password changes increment the user's authentication version. Previously issued JWTs are rejected
-  immediately, requiring a fresh sign-in on every device.
-- Cross-organization access returns `404` so that resource existence is not disclosed.
+- Каждый пользователь и каждая заявка принадлежат одному общежитию или гостевому дому.
+- Администраторы и коменданты видят все заявки своего объекта.
+- Жители и гости видят созданные ими заявки.
+- Исполнители видят назначенные им заявки.
+- Назначения и изменения статусов сохраняются в неизменяемом журнале событий.
+- При обновлении заявки клиент может передать `expected_version`. Если версия устарела, API
+  возвращает `409 Conflict`, предотвращая незаметную потерю параллельных изменений.
+- При смене пароля увеличивается версия авторизации пользователя. Все ранее выданные JWT-токены
+  сразу перестают действовать, поэтому на каждом устройстве требуется повторный вход.
+- При обращении к ресурсу другого объекта API возвращает `404`, не раскрывая существование чужих
+  данных.
 
-## Planned components
+## Планируемые компоненты
 
-The next iterations can add Redis-backed rate limiting, background SLA checks, email delivery, an
-S3-compatible attachment store, metrics, and a transactional outbox. Those fit around the current
-domain model without changing its public API.
+Следующие версии могут получить ограничение частоты запросов через Redis, фоновые проверки SLA,
+email-уведомления, S3-совместимое хранилище вложений, метрики и транзакционный outbox. Эти
+компоненты можно добавить вокруг существующей модели предметной области без изменения публичного
+API.

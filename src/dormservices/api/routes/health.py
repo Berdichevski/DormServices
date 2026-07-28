@@ -7,10 +7,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from dormservices.database import get_session
 from dormservices.schemas import HealthRead
 
-router = APIRouter(tags=["health"])
+router = APIRouter(tags=["Состояние сервиса"])
 
 
-@router.get("/health", response_model=HealthRead)
+@router.get(
+    "/health",
+    response_model=HealthRead,
+    summary="Проверить состояние сервиса",
+)
 async def healthcheck(
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> HealthRead:

@@ -1,47 +1,47 @@
 @baseUrl = http://localhost:8000/api/v1
-@token = paste-token-here
+@token = вставьте-токен-сюда
 
-### Register a dormitory and its first administrator
+### Зарегистрировать общежитие и первого администратора
 POST {{baseUrl}}/auth/register
 Content-Type: application/json
 
 {
-  "organization_name": "Northern Residence Hall",
-  "organization_slug": "northern-dorm",
-  "full_name": "Demo Admin",
+  "organization_name": "Общежитие Северное",
+  "organization_slug": "severnoe-dorm",
+  "full_name": "Анна Смирнова",
   "email": "admin@example.com",
-  "password": "change-me-now"
+  "password": "nadezhnyy-parol-1"
 }
 
-### Sign in (copy access_token into the token variable above)
+### Войти в систему и скопировать access_token в переменную token
 POST {{baseUrl}}/auth/token
 Content-Type: application/x-www-form-urlencoded
 
-username=admin@example.com&password=change-me-now
+username=admin@example.com&password=nadezhnyy-parol-1
 
-### Create a ticket
+### Создать заявку
 POST {{baseUrl}}/tickets
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "title": "The shower tap is leaking",
-  "description": "Water keeps dripping even when the tap is closed.",
+  "title": "Протекает кран в душевой",
+  "description": "Вода продолжает капать даже после полного закрытия крана.",
   "category": "plumbing",
-  "location": "Building 2, room 314",
+  "location": "Корпус 2, комната 314",
   "priority": "high"
 }
 
-### List tickets
+### Получить список новых заявок
 GET {{baseUrl}}/tickets?status=new&limit=20
 Authorization: Bearer {{token}}
 
-### Change the current user's password (all existing tokens are revoked)
+### Сменить пароль и отозвать все ранее выданные токены
 POST {{baseUrl}}/users/me/password
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "current_password": "change-me-now",
-  "new_password": "a-new-secure-password"
+  "current_password": "nadezhnyy-parol-1",
+  "new_password": "novyy-nadezhnyy-parol-2"
 }

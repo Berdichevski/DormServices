@@ -28,7 +28,7 @@ from dormservices.schemas import (
     TicketUpdate,
 )
 
-router = APIRouter(prefix="/tickets", tags=["tickets"])
+router = APIRouter(prefix="/tickets", tags=["Заявки"])
 CurrentUser = Annotated[User, Depends(get_current_user)]
 Session = Annotated[AsyncSession, Depends(get_session)]
 
@@ -69,7 +69,10 @@ async def visible_ticket(
         select(Ticket).where(Ticket.id == ticket_id, *visibility_conditions(user))
     )
     if ticket is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ticket not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Заявка не найдена",
+        )
     return ticket
 
 
@@ -81,7 +84,12 @@ def json_value(value: Any) -> Any:
     return value
 
 
-@router.post("", response_model=TicketRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=TicketRead,
+    status_code=status.HTTP_201_CREATED,
+    summary="Создать заявку",
+)
 async def create_ticket(
     data: TicketCreate,
     current_user: CurrentUser,
@@ -115,7 +123,7 @@ async def create_ticket(
     return ticket
 
 
-@router.get("", response_model=TicketPage)
+@router.get("", response_model=TicketPage, summary="Получить список заявок")
 async def list_tickets(
     current_user: CurrentUser,
     session: Session,
@@ -157,7 +165,7 @@ async def list_tickets(
     return TicketPage(items=list(tickets), total=total or 0, limit=limit, offset=offset)
 
 
-@router.get("/{ticket_id}", response_model=TicketRead)
+@router.get("/{ticket_id}", response_model=TicketRead, summary="Получить заявку")
 async def read_ticket(
     ticket_id: uuid.UUID,
     current_user: CurrentUser,
@@ -166,7 +174,7 @@ async def read_ticket(
     return await visible_ticket(ticket_id, current_user, session)
 
 
-@router.patch("/{ticket_id}", response_model=TicketRead)
+@router.patch("/{ticket_id}", response_model=TicketRead, summary="Обновить заявку")
 async def update_ticket(
     ticket_id: uuid.UUID,
     data: TicketUpdate,
@@ -180,7 +188,7 @@ async def update_ticket(
     if expected_version is not None and ticket.version != expected_version:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail=f"Ticket changed; current version is {ticket.version}",
+            detail=f"Заявка изменилась; текущая версия — {ticket.version}",
         )
     if not updates:
         return ticket
@@ -189,7 +197,7 @@ async def update_ticket(
     if any(updates.get(field, object()) is None for field in required_fields if field in updates):
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="Ticket fields other than assignee_id cannot be null",
+            detail="Обязательные поля заявки не могут иметь значение null",
         )
 
     changed_fields = set(updates)
@@ -199,7 +207,7 @@ async def update_ticket(
         if ticket.assignee_id != current_user.id or not changed_fields <= {"status"}:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Technicians can only update status of their assigned tickets",
+                detail="Исполнитель может менять только статус назначенной ему заявки",
             )
     elif (
         ticket.requester_id == current_user.id
@@ -216,7 +224,7 @@ async def update_ticket(
     else:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="You cannot update this ticket in its current state",
+            detail="Нельзя изменить эту заявку в её текущем состоянии",
         )
 
     if "assignee_id" in updates and updates["assignee_id"] is not None:
@@ -230,7 +238,7 @@ async def update_ticket(
         if assignee is None or assignee.role not in ASSIGNEE_ROLES:
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-                detail="Assignee must be an active technician or manager in this organization",
+                detail="Исполнитель должен быть активным сотрудником этого объекта",
             )
 
     requested_status = updates.get("status")
@@ -245,7 +253,10 @@ async def update_ticket(
         if new_status not in STATUS_TRANSITIONS[ticket.status]:
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-                detail=f"Cannot transition ticket from {ticket.status.value} to {new_status.value}",
+                detail=(
+                    f"Нельзя перевести заявку из статуса {ticket.status.value} "
+                    f"в статус {new_status.value}"
+                ),
             )
         if (
             current_user.role == UserRole.TECHNICIAN
@@ -253,7 +264,7 @@ async def update_ticket(
         ):
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-                detail="Technicians can only start or resolve assigned work",
+                detail="Исполнитель может только начать или завершить назначенную работу",
             )
 
     final_assignee = updates.get("assignee_id", ticket.assignee_id)
@@ -261,7 +272,7 @@ async def update_ticket(
     if final_status in {TicketStatus.ASSIGNED, TicketStatus.IN_PROGRESS} and final_assignee is None:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=f"Status {final_status.value} requires an assignee",
+            detail=f"Для статуса {final_status.value} необходимо назначить исполнителя",
         )
 
     changes: dict[str, dict[str, Any]] = {}
@@ -291,7 +302,7 @@ async def update_ticket(
         await session.rollback()
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Ticket was changed by another request",
+            detail="Заявка была изменена другим запросом",
         ) from None
 
     await session.refresh(ticket)
@@ -302,6 +313,7 @@ async def update_ticket(
     "/{ticket_id}/comments",
     response_model=CommentRead,
     status_code=status.HTTP_201_CREATED,
+    summary="Добавить комментарий",
 )
 async def add_comment(
     ticket_id: uuid.UUID,
@@ -326,7 +338,11 @@ async def add_comment(
     return comment
 
 
-@router.get("/{ticket_id}/comments", response_model=list[CommentRead])
+@router.get(
+    "/{ticket_id}/comments",
+    response_model=list[CommentRead],
+    summary="Получить комментарии",
+)
 async def list_comments(
     ticket_id: uuid.UUID,
     current_user: CurrentUser,
@@ -341,7 +357,11 @@ async def list_comments(
     return list(comments)
 
 
-@router.get("/{ticket_id}/events", response_model=list[EventRead])
+@router.get(
+    "/{ticket_id}/events",
+    response_model=list[EventRead],
+    summary="Получить историю заявки",
+)
 async def list_events(
     ticket_id: uuid.UUID,
     current_user: CurrentUser,

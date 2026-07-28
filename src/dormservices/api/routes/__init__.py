@@ -1,1 +1,1 @@
-"""DormServices API route modules."""
+"""Модули маршрутов API системы DormServices."""

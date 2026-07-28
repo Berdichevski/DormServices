@@ -1,1 +1,1 @@
-"""DormServices HTTP API package."""
+"""HTTP API системы DormServices."""

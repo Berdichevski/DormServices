@@ -16,6 +16,24 @@ from dormservices.middleware import RequestContextMiddleware
 settings = get_settings()
 configure_logging()
 web_directory = Path(__file__).parent / "web"
+tags_metadata = [
+    {
+        "name": "Состояние сервиса",
+        "description": "Проверка доступности API и соединения с базой данных.",
+    },
+    {
+        "name": "Аутентификация",
+        "description": "Регистрация объекта размещения и вход пользователей.",
+    },
+    {
+        "name": "Пользователи",
+        "description": "Профиль, пароль и управление пользователями объекта.",
+    },
+    {
+        "name": "Заявки",
+        "description": "Создание, обработка и аудит заявок жителей и гостей.",
+    },
+]
 
 
 @asynccontextmanager
@@ -28,6 +46,7 @@ app = FastAPI(
     title=settings.app_name,
     version="0.1.0",
     description="Система заявок для общежитий и гостевых домов.",
+    openapi_tags=tags_metadata,
     lifespan=lifespan,
 )
 app.add_middleware(RequestContextMiddleware)

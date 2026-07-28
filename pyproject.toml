@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "dormservices"
 version = "0.1.0"
-description = "Service request system for dormitories and guest houses"
+description = "Система управления заявками для общежитий и гостевых домов"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
